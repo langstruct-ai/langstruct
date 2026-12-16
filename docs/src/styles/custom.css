@@ -548,7 +548,7 @@ html[data-has-hero] .content-panel {
 }
 
 html[data-has-hero] .content-panel > .sl-container {
-  max-width: 86rem;
+  max-width: min(100%, 100rem);
 }
 
 html[data-has-hero] .ls-hero + .sl-markdown-content {

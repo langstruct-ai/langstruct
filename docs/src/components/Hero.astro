@@ -83,8 +83,8 @@ const { title = data.title, tagline, actions = [] } = data.hero || {};
 	.ls-hero {
 		position: relative;
 		display: grid;
-		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-		gap: clamp(3rem, 5vw, 5rem);
+		grid-template-columns: minmax(0, 1.15fr) minmax(25rem, 0.85fr);
+		gap: clamp(2rem, 3.5vw, 4rem);
 		align-items: center;
 		min-height: min(43rem, calc(100vh - var(--sl-nav-height)));
 		padding: clamp(4.5rem, 7vw, 7rem) 0 clamp(4rem, 6vw, 6rem);
@@ -132,7 +132,8 @@ const { title = data.title, tagline, actions = [] } = data.hero || {};
 
 	h1 :global(.ls-title-line) {
 		display: block;
-		overflow-wrap: anywhere;
+		overflow-wrap: normal;
+		word-break: normal;
 	}
 
 	h1 :global(.ls-title-line.is-accent) {
