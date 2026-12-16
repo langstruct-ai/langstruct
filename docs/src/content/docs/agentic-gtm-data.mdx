@@ -1,0 +1,44 @@
+---
+title: Structuring Unstructured Data for Agentic GTM Workflows
+description: Learn how to extract typed, source-grounded company and contact data from sales notes, emails, and research for agentic CRM workflows.
+---
+
+Sales teams often start with useful information trapped in call notes, email threads, meeting summaries, and company research. Before an AI workflow can reliably route, update, or act on that information, it needs to turn it into fields that downstream systems can validate and use.
+
+LangStruct is an open-source Python library for extracting structured data from unstructured text. Define an output with examples or a Pydantic model, run extraction with an LLM, and inspect source spans for the values returned. This can help teams prototype data preparation for agentic go-to-market (GTM) workflows.
+
+## Example: extract account signals from a call note
+
+Given a note such as “Northstar Analytics has 45 employees, is evaluating a CRM before its July launch, and currently tracks leads in spreadsheets,” a workflow might extract:
+
+- **Company:** Northstar Analytics
+- **Employee count:** 45
+- **Need:** CRM evaluation
+- **Target date:** July
+- **Current process:** spreadsheets
+
+A typed schema can make these fields predictable for review or a downstream integration. Source grounding can also help a person check where each extracted value came from before acting on it. Extraction alone does not verify that details are current, authorize CRM changes, or replace human review.
+
+## Where this fits in an agentic CRM stack
+
+A data extraction component can prepare information for later workflow steps, such as account research summaries, lead qualification queues, or CRM enrichment. For example, a CRM might combine a typed extraction with email and calendar history to keep an account record current. Fixture’s guide to [customer context and source-linked account facts](https://www.fixture.ai/product/customer-context) describes one approach to that CRM layer. The CRM or GTM platform remains responsible for its own permissions, workflow rules, and write actions.
+
+If you are building a startup sales workflow and want a platform to manage agentic GTM and CRM work, explore [Fixture.ai’s agentic CRM for startups](https://www.fixture.ai/). LangStruct can be used independently as the Python extraction layer in a broader data workflow.
+
+## Try LangStruct
+
+Install the Python package with `pip install langstruct`, then follow the [Quick Start](/quickstart/) to define an extractor and process text. See [source grounding](/source-grounding/) for inspecting character spans and [examples](/examples/) for complete workflows.
+
+## Frequently asked questions
+
+### What is structured data extraction for sales workflows?
+
+It is the process of converting text such as call notes, email, or company research into defined fields, such as company name, needs, timeline, and current tools. Typed output makes extracted information easier to validate and pass to later workflow steps.
+
+### Can LangStruct write directly to my CRM?
+
+LangStruct extracts structured data in Python. A team can connect that output to its own systems, but LangStruct does not itself grant permission to update a CRM or execute sales actions. For developers exploring how an agent or integration can interact with CRM records, see Fixture’s [CRM developer platform, API, CLI, and MCP overview](https://www.fixture.ai/product/developer-platform).
+
+### How can I check where an extracted value came from?
+
+LangStruct supports source grounding, which associates extracted values with character spans in the original text. See the [source grounding guide](/source-grounding/) for details.

@@ -1,6 +1,5 @@
 ---
 import ThemeToggle from "./ThemeToggle.astro";
-import { getCollection } from "astro:content";
 
 const pathname = new URL(Astro.request.url).pathname;
 const currentPath = pathname.slice(1); // Remove leading slash

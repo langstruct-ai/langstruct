@@ -34,3 +34,6 @@ CLAUDE.md
 # Temp files
 *.tmp
 *.temp
+
+# Sites deployment metadata (contains no secrets)
+!.openai/hosting.json

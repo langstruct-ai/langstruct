@@ -1,94 +1,422 @@
 ---
-// Hero section component
+const { data } = Astro.locals.starlightRoute.entry;
+const { title = data.title, tagline, actions = [] } = data.hero || {};
 ---
 
-<section class="relative overflow-hidden bg-gradient-to-br from-blue-50 via-white to-purple-50 dark:from-gray-900 dark:via-gray-900 dark:to-gray-800 py-20 sm:py-32">
-	<!-- Background decoration -->
-	<div class="absolute inset-0">
-		<div class="hero-gradient absolute top-0 -left-4 w-72 h-72 rounded-full mix-blend-multiply filter blur-xl opacity-20 animate-pulse"></div>
-		<div class="absolute top-0 -right-4 w-72 h-72 bg-gradient-to-br from-yellow-400 to-pink-400 rounded-full mix-blend-multiply filter blur-xl opacity-20 animate-pulse animation-delay-2000"></div>
-		<div class="absolute -bottom-8 left-20 w-72 h-72 bg-gradient-to-br from-green-400 to-blue-400 rounded-full mix-blend-multiply filter blur-xl opacity-20 animate-pulse animation-delay-4000"></div>
+<section class="ls-hero" aria-labelledby="_top">
+	<div class="ls-hero__copy">
+		<div class="ls-eyebrow">
+
+			Structured extraction for production AI
+		</div>
+
+		<h1 id="_top" data-page-title set:html={title} />
+		{tagline && <p class="ls-tagline" set:html={tagline} />}
+
+		{
+			actions.length > 0 && (
+				<div class="ls-actions">
+					{actions.map(({ attrs = {}, link, text }, index) => (
+						<a
+							href={link}
+							class:list={['ls-action', index === 0 ? 'is-primary' : 'is-secondary']}
+							{...attrs}
+						>
+							<span>{text}</span>
+
+						</a>
+					))}
+				</div>
+			)
+		}
+
+		<div class="ls-proof" aria-label="LangStruct capabilities">
+			<span><strong>Any LLM</strong> via LiteLLM</span>
+			<span><strong>Typed</strong> with Pydantic</span>
+			<span><strong>Grounded</strong> to source</span>
+		</div>
 	</div>
-	
-	<div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-		<div class="text-center">
-			<!-- Badge -->
-			<div class="mb-8">
-				<div class="inline-flex items-center rounded-full bg-primary-100 dark:bg-primary-900/20 px-4 py-2 text-sm font-medium text-primary-700 dark:text-primary-300">
-					<svg class="mr-2 h-4 w-4" fill="currentColor" viewBox="0 0 20 20">
-						<path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
-					</svg>
-					Production Ready • Self-Optimizing • Python
-				</div>
+
+	<div class="ls-demo" aria-label="Example extraction from unstructured text to typed data">
+		<div class="ls-demo__topbar">
+			<div class="ls-demo__dots" aria-hidden="true"><i></i><i></i><i></i></div>
+			<span>EXAMPLE EXTRACTION</span>
+			<span class="ls-demo__status"><i aria-hidden="true"></i> GROUNDED</span>
+		</div>
+
+		<div class="ls-demo__body">
+			<div class="ls-demo__step">
+
+				<p>UNSTRUCTURED INPUT</p>
 			</div>
 
-			<!-- Main heading -->
-			<h1 class="text-4xl font-bold tracking-tight sm:text-6xl lg:text-7xl mb-6">
-				<span class="text-gray-900 dark:text-white">LLM-Powered</span>
-				<br />
-				<span class="text-gradient">Structured Extraction</span>
-			</h1>
-
-			<!-- Subtitle -->
-			<p class="mx-auto max-w-2xl text-lg text-gray-600 dark:text-gray-300 mb-10 leading-relaxed">
-				Give an example, get structured data. Perfect for <strong>RAG enhancement</strong> with 
-				precise metadata filtering instead of semantic search alone.
-			</p>
-
-			<!-- CTA Buttons -->
-			<div class="flex flex-col sm:flex-row flex-wrap items-center justify-center gap-3 sm:gap-4 mb-6 sm:mb-8">
-				<a href="/docs/getting-started" class="btn-primary text-lg px-8 py-4 leading-none">
-					<span class="inline-flex items-center gap-2">
-						<span>Get Started</span>
-						<svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/>
-						</svg>
-					</span>
-				</a>
-				<a href="https://github.com/langstruct/langstruct" target="_blank" rel="noopener" class="btn-secondary text-lg px-8 py-4 leading-none">
-					<span class="inline-flex items-center gap-2">
-						<svg class="h-5 w-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-							<path d="M12 0C5.374 0 0 5.373 0 12 0 17.302 3.438 21.8 8.207 23.387c.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/>
-						</svg>
-						<span>View on GitHub</span>
-					</span>
-				</a>
+			<div class="ls-source">
+				<p>
+					Patient <mark>John Smith</mark> was diagnosed with <mark>hypertension</mark>{' '}
+					and prescribed <mark>lisinopril</mark>, <mark>10mg daily</mark>.
+				</p>
+				<div class="ls-source__meta"><span>Illustrative example</span><span>4 entities found</span></div>
 			</div>
 
-			<!-- Code example -->
-			<div class="mx-auto max-w-3xl">
-				<div class="rounded-lg bg-gray-900 p-6 text-left shadow-2xl">
-					<div class="flex items-center justify-between mb-4">
-						<div class="flex space-x-2">
-							<div class="h-3 w-3 rounded-full bg-red-500"></div>
-							<div class="h-3 w-3 rounded-full bg-yellow-500"></div>
-							<div class="h-3 w-3 rounded-full bg-green-500"></div>
-						</div>
-						<span class="text-sm text-gray-400">Quick Start</span>
-					</div>
-					
-					<pre class="text-sm text-gray-300 overflow-x-auto"><code class="language-python">{`from langstruct import LangStruct
-
-# Create extractor from an example (simplest approach)
-extractor = LangStruct(example={
-    "name": "Dr. Sarah Johnson", 
-    "age": 34, 
-    "location": "Cambridge, Massachusetts"
-})
-
-# Extract from any text
-result = extractor.extract("""
-Dr. Sarah Johnson, 34, is a renowned researcher at MIT 
-based in Cambridge, Massachusetts.
-""")
-
-print(result.entities)
-# {'name': 'Dr. Sarah Johnson', 'age': 34, 'location': 'Cambridge, Massachusetts'}
-
-print(f"Confidence: {result.confidence}")
-# Confidence: 0.95`}</code></pre>
-				</div>
+			<div class="ls-transform" aria-hidden="true">
+				<span>EXTRACT</span><i></i><b>→</b><i></i><span>VALIDATE</span>
 			</div>
+
+			<div class="ls-demo__step">
+
+				<p>TYPED OUTPUT</p>
+				<small>PatientRecord</small>
+			</div>
+
+			<div class="ls-output">
+				<div><span>patient_name</span><strong>"John Smith"</strong><em>str</em></div>
+				<div><span>diagnosis</span><strong>"hypertension"</strong><em>str</em></div>
+				<div><span>medication</span><strong>"lisinopril"</strong><em>str</em></div>
+				<div><span>dosage</span><strong>"10mg daily"</strong><em>str</em></div>
+			</div>
+
 		</div>
 	</div>
 </section>
+
+<style>
+	.ls-hero {
+		position: relative;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		gap: clamp(3rem, 5vw, 5rem);
+		align-items: center;
+		min-height: min(43rem, calc(100vh - var(--sl-nav-height)));
+		padding: clamp(4.5rem, 7vw, 7rem) 0 clamp(4rem, 6vw, 6rem);
+	}
+
+	.ls-hero::before {
+		content: '';
+		position: absolute;
+		z-index: -1;
+		inset: 11% auto auto 41%;
+		width: 32rem;
+		height: 32rem;
+		border-radius: 50%;
+		background: radial-gradient(circle, rgb(183 239 74 / 10%), transparent 68%);
+		filter: blur(12px);
+		pointer-events: none;
+	}
+
+	.ls-hero__copy {
+		min-width: 0;
+	}
+
+	.ls-eyebrow {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.55rem;
+		margin-bottom: 1.45rem;
+		color: var(--sl-color-text-accent);
+		font-family: var(--sl-font-mono);
+		font-size: 0.875rem;
+		font-weight: 600;
+		letter-spacing: 0.09em;
+		text-transform: uppercase;
+	}
+
+	h1 {
+		max-width: none;
+		margin: 0;
+		color: var(--ls-ink);
+		font-size: clamp(3rem, 4.5vw, 5rem);
+		font-weight: 800;
+		letter-spacing: -0.072em;
+		line-height: 0.93;
+	}
+
+	h1 :global(.ls-title-line) {
+		display: block;
+		overflow-wrap: anywhere;
+	}
+
+	h1 :global(.ls-title-line.is-accent) {
+		color: var(--sl-color-text-accent);
+	}
+
+	.ls-tagline {
+		max-width: 39rem;
+		margin: 1.65rem 0 0;
+		color: var(--sl-color-gray-2);
+		font-size: clamp(1.05rem, 1.8vw, 1.28rem);
+		line-height: 1.65;
+	}
+
+	.ls-actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.72rem;
+		margin-top: 1.8rem;
+	}
+
+	.ls-action {
+		display: inline-flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1.2rem;
+		min-width: 9.5rem;
+		min-height: 3.15rem;
+		padding: 0.8rem 1rem 0.8rem 1.15rem;
+		border: 1px solid var(--sl-color-hairline);
+		border-radius: 0.7rem;
+		font-size: 0.95rem;
+		font-weight: 750;
+		text-decoration: none;
+		transition: transform 160ms ease, border-color 160ms ease, background 160ms ease;
+	}
+
+	.ls-action:hover {
+		transform: translateY(-2px);
+	}
+
+	.ls-action.is-primary {
+		border-color: var(--sl-color-accent);
+		background: var(--sl-color-accent);
+		color: var(--ls-accent-ink);
+		box-shadow: 0 12px 30px rgb(118 167 27 / 19%);
+	}
+
+	.ls-action.is-secondary {
+		background: var(--ls-panel);
+		color: var(--ls-ink);
+	}
+
+	.ls-action.is-secondary:hover {
+		border-color: var(--sl-color-accent);
+	}
+
+	.ls-proof {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.55rem 1.25rem;
+		margin-top: 2rem;
+		color: var(--ls-muted);
+		font-family: var(--sl-font-mono);
+		font-size: 0.75rem;
+	}
+
+	.ls-proof span {
+		position: relative;
+		padding-left: 0;
+	}
+
+	.ls-proof strong {
+		color: var(--ls-ink);
+		font-weight: 600;
+	}
+
+	.ls-demo {
+		position: relative;
+		overflow: hidden;
+		border: 1px solid var(--sl-color-hairline);
+		border-radius: 1rem;
+		background: var(--ls-panel);
+		box-shadow: 0 26px 75px rgb(0 0 0 / 27%);
+		min-width: 0;
+	}
+
+	.ls-demo::after {
+		content: '';
+		position: absolute;
+		inset: auto -5rem -6rem auto;
+		width: 14rem;
+		height: 14rem;
+		border-radius: 50%;
+		background: var(--sl-color-accent);
+		filter: blur(75px);
+		opacity: 0.08;
+		pointer-events: none;
+	}
+
+	.ls-demo__topbar {
+		display: grid;
+		grid-template-columns: 1fr auto 1fr;
+		align-items: center;
+		min-height: 3.25rem;
+		padding: 0 1rem;
+		border-bottom: 1px solid var(--sl-color-hairline);
+		background: var(--ls-panel-raised);
+		color: var(--ls-muted);
+		font-family: var(--sl-font-mono);
+		font-size: 0.875rem;
+		font-weight: 600;
+		letter-spacing: 0.09em;
+	}
+
+	.ls-demo__dots {
+		display: flex;
+		gap: 0.32rem;
+	}
+
+	.ls-demo__dots i {
+		width: 0.42rem;
+		height: 0.42rem;
+		border-radius: 50%;
+		background: var(--sl-color-gray-5);
+	}
+
+	.ls-demo__dots i:first-child { background: #ff6b63; }
+	.ls-demo__dots i:nth-child(2) { background: #f5c451; }
+	.ls-demo__dots i:last-child { background: #83c955; }
+
+	.ls-demo__status {
+		display: inline-flex;
+		align-items: center;
+		justify-self: end;
+		gap: 0.4rem;
+		color: var(--sl-color-text-accent);
+	}
+
+	.ls-demo__status i {
+		width: 0.36rem;
+		height: 0.36rem;
+		border-radius: 50%;
+		background: var(--sl-color-accent);
+	}
+
+	.ls-demo__body {
+		padding: 1.15rem;
+	}
+
+	.ls-demo__step {
+		display: flex;
+		align-items: center;
+		gap: 0.55rem;
+		margin-bottom: 0.55rem;
+		font-family: var(--sl-font-mono);
+		font-size: 0.875rem;
+		font-weight: 600;
+		letter-spacing: 0.08em;
+	}
+
+	.ls-demo__step p {
+		margin: 0;
+		color: var(--ls-muted);
+	}
+
+	.ls-demo__step small {
+		margin-left: auto;
+		color: var(--ls-blue);
+		font-size: 0.75rem;
+	}
+
+	.ls-source {
+		border: 1px solid var(--sl-color-hairline);
+		border-radius: 0.65rem;
+		background: color-mix(in srgb, var(--ls-panel-raised) 70%, transparent);
+		padding: 0.8rem 0.9rem 0.55rem;
+	}
+
+	.ls-source p {
+		margin: 0;
+		color: var(--sl-color-gray-2);
+		font-family: var(--sl-font-mono);
+		font-size: 0.875rem;
+		line-height: 1.75;
+	}
+
+	.ls-source mark {
+		border-bottom: 1px solid var(--sl-color-accent);
+		border-radius: 0.16rem;
+		background: var(--sl-color-accent-low);
+		color: var(--sl-color-text-accent);
+		padding: 0.03rem 0.12rem;
+	}
+
+	.ls-source__meta {
+		display: flex;
+		justify-content: space-between;
+		margin-top: 0.5rem;
+		border-top: 1px solid var(--sl-color-hairline-light);
+		padding-top: 0.45rem;
+		color: var(--ls-muted);
+		font-family: var(--sl-font-mono);
+		font-size: 0.75rem;
+	}
+
+	.ls-transform {
+		display: grid;
+		grid-template-columns: auto 1fr auto 1fr auto;
+		gap: 0.45rem;
+		align-items: center;
+		padding: 0.75rem 0.15rem;
+		color: var(--ls-muted);
+		font-family: var(--sl-font-mono);
+		font-size: 0.75rem;
+		letter-spacing: 0.08em;
+	}
+
+	.ls-transform i {
+		height: 1px;
+		background: repeating-linear-gradient(90deg, var(--sl-color-hairline) 0 4px, transparent 4px 8px);
+	}
+
+	.ls-transform b {
+		color: var(--sl-color-accent);
+		font-size: 0.9rem;
+	}
+
+	.ls-output {
+		overflow: hidden;
+		border: 1px solid var(--sl-color-hairline);
+		border-radius: 0.65rem;
+		font-family: var(--sl-font-mono);
+	}
+
+	.ls-output > div {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) auto;
+		gap: 0.6rem;
+		align-items: center;
+		min-height: 2.1rem;
+		padding: 0.35rem 0.7rem;
+		border-bottom: 1px solid var(--sl-color-hairline-light);
+		font-size: 0.875rem;
+	}
+
+	.ls-output > div:last-child { border-bottom: 0; }
+	.ls-output span { color: var(--ls-muted); }
+	.ls-output strong { overflow-wrap: anywhere; color: var(--ls-ink); font-weight: 500; }
+	.ls-output em {
+		border: 1px solid var(--sl-color-hairline);
+		border-radius: 0.24rem;
+		padding: 0.1rem 0.26rem;
+		color: var(--ls-blue);
+		font-size: 0.75rem;
+		font-style: normal;
+	}
+
+	@media (max-width: 72rem) {
+		.ls-hero {
+			grid-template-columns: 1fr;
+			gap: 3.5rem;
+			min-height: auto;
+			padding: 4.75rem 0 4rem;
+		}
+
+		.ls-hero__copy { max-width: 48rem; }
+		.ls-demo { width: min(100%, 42rem); margin-inline: auto; transform: none; }
+	}
+
+	@media (max-width: 50rem) {
+		.ls-hero { padding: 4.25rem 0 3.5rem; gap: 3rem; }
+		h1 { font-size: clamp(3.25rem, 12vw, 4.8rem); }
+		.ls-demo { width: min(100%, 34rem); }
+	}
+
+	@media (max-width: 34rem) {
+		h1 :global(.ls-title-line) { white-space: normal; }
+		.ls-actions { display: grid; grid-template-columns: 1fr; }
+		.ls-action { width: 100%; }
+		.ls-proof { display: grid; }
+		.ls-demo__topbar { grid-template-columns: 1fr auto; }
+		.ls-demo__topbar > span:nth-child(2) { display: none; }
+		.ls-output > div { grid-template-columns: 1fr auto; }
+		.ls-output em { display: none; }
+	}
+</style>

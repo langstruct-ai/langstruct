@@ -1,11 +1,9 @@
 ---
-title: LLM-Powered Structured Data Extraction
-description: Extract structured data from any text – no prompt engineering required
+title: Python Structured Data Extraction with LLMs
+description: Extract typed, source-grounded data from unstructured text with Python, Pydantic schemas, and DSPy optimization.
 hero:
-  title: LangStruct
-  tagline: Turn unstructured text into clean, typed data. No prompt engineering, just examples and automatic optimization.
-  image:
-    file: ../../assets/hero.svg
+  title: <span class="ls-title-line">Unstructured in.</span><span class="ls-title-line is-accent">Typed data out.</span>
+  tagline: Turn unstructured text into clean, typed data. Define your schema with examples or Pydantic, extract with your preferred model, and trace results back to the source.
   actions:
     - text: Get Started
       link: /quickstart/
@@ -37,8 +35,7 @@ print(result.entities)
 # {"patient_name": "John Smith", "diagnosis": "hypertension",
 #  "medication": "lisinopril", "dosage": "10mg"}
 
-print(result.sources)  # Know exactly where each value came from
-# {"patient_name": [CharSpan(8, 18, "John Smith")], ...}
+print(result.sources)  # Inspect character spans in the original text
 ```
 
 ## Why LangStruct
@@ -48,7 +45,7 @@ print(result.sources)  # Know exactly where each value came from
 		DSPy automatically optimizes prompts for accuracy. Focus on your data, not prompts.
 	</Card>
 	<Card title="Model Portability" icon="setting">
-		Switch between any LLM (OpenAI, Claude, Gemini, local) and auto-reoptimize instantly.
+		Switch between any LLM (OpenAI, Claude, Gemini, local) and re-optimize for your use case.
 	</Card>
 	<Card title="Source Attribution" icon="document">
 		Know exactly where each extracted value came from in the original text.
@@ -80,27 +77,6 @@ print(result.sources)  # Know exactly where each value came from
 - **LLM costs**: Each extraction is an LLM call (use caching)
 - **No streaming**: Extracts complete documents only
 - **Context limits**: Large documents need chunking
-
-## Comparison
-
-### LangStruct vs LangExtract
-
-| Feature | LangStruct | LangExtract |
-|---------|------------|-------------|
-| **Optimization** | ✅ Automatic (DSPy MIPROv2) | ⚠️ Manual prompts/examples |
-| **Refinement** | ✅ Best-of-N + iterative improvement | ⚠️ Multi-pass extraction; no Best-of-N/judge pipeline |
-| **Schema Definition** | ✅ From examples OR Pydantic | ⚠️ Prompt + examples (no Pydantic models) |
-| **Source Grounding** | ✅ Character-level tracking | ✅ Character-level tracking |
-| **Confidence Scores** | ✅ Built-in | ⚠️ Not surfaced as scores |
-| **Query Parsing** | ✅ Bidirectional (docs + queries) | ❌ Documents only |
-| **Model Support** | ✅ Any LLM (via DSPy/LiteLLM) | ✅ Gemini, OpenAI, local via Ollama; extensible |
-| **Learning Curve** | ✅ Simple (example-based) | ⚠️ Requires prompt + example design |
-| **Performance** | ✅ Self-optimizing | ⚠️ Depends on manual tuning |
-| **Project Type** | Community open-source | Google open-source |
-
-_Comparison verified on 2025-09-10 against the latest LangExtract docs._
-See LangExtract: https://github.com/google/langextract and example walkthroughs such as
-https://github.com/google/langextract/blob/main/docs/examples/longer_text_example.md.
 
 ## Installation
 

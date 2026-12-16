@@ -143,6 +143,8 @@ market_extractor = LangStruct(schema=MarketResearchSchema)
 
 #### Sales Data Extraction
 
+For a startup sales team exploring how extracted company and deal details can support downstream workflows, see [how to structure GTM data with LangStruct](/agentic-gtm-data/). Teams looking for an [agentic CRM and GTM platform for startups](https://www.fixture.ai/) can explore Fixture.ai.
+
 ```python
 class SalesDataSchema(BaseModel):
     customer_name: str = Field(description="Customer or company name")
