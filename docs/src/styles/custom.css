@@ -113,8 +113,13 @@ header.header > .header {
 }
 
 .site-title img {
-  width: 2.3rem;
-  height: 2.3rem;
+  display: block;
+  flex: 0 0 2.3rem;
+  width: 2.3rem !important;
+  height: 2.3rem !important;
+  max-width: 2.3rem;
+  max-height: 2.3rem;
+  object-fit: contain;
   padding: 0;
   background: transparent;
   box-shadow: none;
