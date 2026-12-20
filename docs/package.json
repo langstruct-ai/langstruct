@@ -4,7 +4,7 @@
   "version": "0.0.1",
   "packageManager": "pnpm@9.15.4",
   "engines": {
-    "node": ">=22.12.0"
+    "node": ">=22.23.4"
   },
   "scripts": {
     "dev": "astro dev",
@@ -15,20 +15,20 @@
     "astro": "astro"
   },
   "dependencies": {
-    "@astrojs/check": "^0.9.10",
-    "@astrojs/mdx": "^7.0.5",
-    "@astrojs/partytown": "^2.1.7",
-    "@astrojs/rss": "^4.0.19",
-    "@astrojs/sitemap": "^3.7.3",
-    "@astrojs/starlight": "^0.41.7",
+    "@astrojs/check": "^0.9.12",
+    "@astrojs/mdx": "^7.0.8",
+    "@astrojs/partytown": "^2.1.9",
+    "@astrojs/rss": "^4.0.20",
+    "@astrojs/sitemap": "^3.7.8",
+    "@astrojs/starlight": "^0.41.11",
     "@catppuccin/starlight": "^2.1.0",
-    "@fontsource/inter": "^5.2.6",
-    "@tailwindcss/typography": "^0.5.16",
-    "@tailwindcss/vite": "^4.1.11",
-    "astro": "^7.2.0",
-    "sharp": "^0.34.3",
-    "shiki": "^3.9.2",
-    "tailwindcss": "^3.4.17",
-    "typescript": "^5.9.2"
+    "@fontsource/inter": "^5.3.2",
+    "@tailwindcss/typography": "^0.5.20",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.5.2",
+    "sharp": "^0.35.6",
+    "shiki": "^3.23.0",
+    "tailwindcss": "^3.4.19",
+    "typescript": "^5.9.3"
   }
 }

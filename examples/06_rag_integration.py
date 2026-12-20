@@ -6,9 +6,7 @@ This example demonstrates how to enhance RAG systems with structured metadata
 extraction using LangStruct for superior filtering and retrieval capabilities.
 
 Requirements:
-    pip install langstruct[examples]  # Includes ChromaDB, LangChain, etc.
-    # OR install individually:
-    # pip install langstruct langchain-community langchain-text-splitters chromadb openai
+    pip install "langstruct[examples]"  # Includes ChromaDB, LangChain, etc.
 
 Environment Variables:
     OPENAI_API_KEY - Required for OpenAI embeddings and LLM
@@ -28,9 +26,9 @@ from langstruct import LangStruct
 
 # Check for optional dependencies
 try:
-    from langchain.schema import Document
-    from langchain_community.embeddings import OpenAIEmbeddings
-    from langchain_community.vectorstores import Chroma
+    from langchain_chroma import Chroma
+    from langchain_core.documents import Document
+    from langchain_openai import OpenAIEmbeddings
     from langchain_text_splitters import RecursiveCharacterTextSplitter
 
     LANGCHAIN_AVAILABLE = True
@@ -411,9 +409,7 @@ def main():
     # Check for optional dependencies
     if not LANGCHAIN_AVAILABLE:
         print("WARNING: LangChain dependencies not found.")
-        print(
-            "Install with: pip install langchain-community langchain-text-splitters chromadb"
-        )
+        print('Install with: pip install "langstruct[examples]"')
         print("\nProceeding with demonstration code only...\n")
 
         # Show comparison without actually running queries
@@ -453,9 +449,7 @@ def main():
     except Exception as e:
         print(f"Error running demo: {e}")
         print("Make sure you have installed all required packages:")
-        print(
-            "pip install langstruct langchain-community langchain-text-splitters chromadb openai"
-        )
+        print('pip install "langstruct[examples]"')
 
 
 if __name__ == "__main__":

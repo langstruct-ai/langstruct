@@ -14,11 +14,13 @@ LangStruct makes Retrieval-Augmented Generation precise. It extracts structured 
 
 ## Minimal Pipeline
 
+Install the optional dependencies with `pip install "langstruct[examples]"`.
+
 ```python
-from langchain_community.vectorstores import Chroma
-from langchain_community.embeddings import OpenAIEmbeddings
+from langchain_chroma import Chroma
+from langchain_core.documents import Document
+from langchain_openai import OpenAIEmbeddings
 from langchain_text_splitters import RecursiveCharacterTextSplitter
-from langchain.schema import Document
 from langstruct import LangStruct
 
 financial_example = {
@@ -30,7 +32,9 @@ financial_example = {
 
 extractor = LangStruct(example=financial_example)
 embeddings = OpenAIEmbeddings()
-text_splitter = RecursiveCharacterTextSplitter(chunk_size=2000, chunk_overlap=200)
+text_splitter = RecursiveCharacterTextSplitter(
+    chunk_size=2000, chunk_overlap=200
+)
 
 text = """
 Fabrikam posted $85.4B revenue in Q3 2024 with strong device demand.

@@ -261,9 +261,9 @@ Every `ParsedQuery` includes an `explanation` string that summarizes how the que
 ### Complete RAG Enhancement Pipeline
 
 ```python
+from langchain_chroma import Chroma
+from langchain_openai import OpenAIEmbeddings
 from langstruct import LangStruct
-from langchain_community.vectorstores import Chroma
-from langchain_community.embeddings import OpenAIEmbeddings
 
 class EnhancedRAGSystem:
     def __init__(self, schema_example):

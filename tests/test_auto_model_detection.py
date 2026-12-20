@@ -1,11 +1,68 @@
 """Tests for automatic model detection based on available API keys."""
 
+import json
 import os
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from threading import Thread
 from unittest.mock import MagicMock, patch
 
 import pytest
 
 from langstruct.providers.llm_factory import LLMFactory
+
+
+def test_custom_openai_endpoint_uses_chat_completions(monkeypatch):
+    # Undo the suite's LM stub so this test can exercise the local endpoint.
+    monkeypatch.undo()
+
+    class ChatOnlyHandler(BaseHTTPRequestHandler):
+        def do_POST(self):
+            if self.path != "/v1/chat/completions":
+                self.send_error(404)
+                return
+            request = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+            response = {
+                "id": "test-reply",
+                "object": "chat.completion",
+                "created": 0,
+                "model": request["model"],
+                "choices": [
+                    {
+                        "index": 0,
+                        "message": {
+                            "role": "assistant",
+                            "content": request["messages"][-1]["content"],
+                        },
+                        "finish_reason": "stop",
+                    }
+                ],
+                "usage": {
+                    "prompt_tokens": 1,
+                    "completion_tokens": 1,
+                    "total_tokens": 2,
+                },
+            }
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            self.wfile.write(json.dumps(response).encode())
+
+    with ThreadingHTTPServer(("127.0.0.1", 0), ChatOnlyHandler) as server:
+        worker = Thread(target=server.serve_forever, daemon=True)
+        worker.start()
+        try:
+            lm = LLMFactory.create_lm(
+                "openai/local-chat",
+                base_url=f"http://127.0.0.1:{server.server_port}/v1",
+                api_key="test-key",
+                timeout=5,
+                num_retries=0,
+                cache=False,
+            )
+            assert lm("Hello from LangStruct") == ["Hello from LangStruct"]
+        finally:
+            server.shutdown()
+            worker.join()
 
 
 class TestAutoModelDetection:

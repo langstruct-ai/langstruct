@@ -45,15 +45,16 @@ class LLMFactory:
         if max_tokens is None:
             max_tokens = 20_000
 
-        # Build configuration
         config = {"model": model_name, "max_tokens": max_tokens, **kwargs}
         config.setdefault("temperature", 1.0)
+        # Preserve Chat Completions for existing OpenAI-compatible endpoints.
+        config.setdefault("model_type", "chat")
 
         if base_url:
             config["base_url"] = base_url
 
         try:
-            # Let DSPy/LiteLLM handle all model routing and provider logic
+            # Let DSPy handle routing, with LiteLLM as a compatibility backend.
             return dspy.LM(**config)
         except Exception as e:
             cls._handle_lm_creation_error(model_name, e)
