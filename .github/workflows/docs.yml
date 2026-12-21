@@ -16,7 +16,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '22.12.0'
+          node-version-file: docs/.nvmrc
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v3

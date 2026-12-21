@@ -50,7 +50,7 @@ class LangStruct:
         # Create extractor
         extractor = LangStruct(
             schema=PersonSchema,
-            model="gpt-5-mini"
+            model="gpt-6-luna"
         )
 
         # Extract with source grounding
@@ -81,8 +81,8 @@ class LangStruct:
 
         Args:
             schema: Pydantic schema defining the extraction structure (optional)
-            model: Model name or DSPy LM instance (defaults to "gpt-5-mini"; pass
-                "gpt-5-mini"/"gpt-5-pro" for the latest OpenAI models)
+            model: Model name or DSPy LM instance. If omitted, uses the configured
+                DSPy LM or selects a model based on available provider credentials.
             optimizer: Optimizer to use when optimize() runs. Options: "miprov2" (default), "gepa"
             chunking_config: Configuration for text chunking
             use_sources: Whether to include source grounding (default: True)

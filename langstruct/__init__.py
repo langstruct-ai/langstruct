@@ -5,6 +5,8 @@ A next-generation text extraction library that improves upon existing solutions
 by leveraging DSPy's self-optimizing framework instead of manual prompt engineering.
 """
 
+from importlib.metadata import version as _package_version
+
 from .api import LangStruct
 from .core.chunking import ChunkingConfig
 from .core.export_utils import ExportUtilities
@@ -21,7 +23,7 @@ from .exceptions import (
 from .optimizers.metrics import ExtractionMetrics
 from .visualization.html_viz import HTMLVisualizer, save_visualization, visualize
 
-__version__ = "0.1.0"
+__version__ = _package_version("langstruct")
 __all__ = [
     "LangStruct",
     "ParsedQuery",

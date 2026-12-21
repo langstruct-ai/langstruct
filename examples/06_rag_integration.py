@@ -6,9 +6,7 @@ This example demonstrates how to enhance RAG systems with structured metadata
 extraction using LangStruct for superior filtering and retrieval capabilities.
 
 Requirements:
-    pip install langstruct[examples]  # Includes ChromaDB, LangChain, etc.
-    # OR install individually:
-    # pip install langstruct langchain-community langchain-text-splitters chromadb openai
+    pip install "langstruct[examples]"  # Includes ChromaDB, LangChain, etc.
 
 Environment Variables:
     OPENAI_API_KEY - Required for OpenAI embeddings and LLM
@@ -28,9 +26,9 @@ from langstruct import LangStruct
 
 # Check for optional dependencies
 try:
-    from langchain.schema import Document
-    from langchain_community.embeddings import OpenAIEmbeddings
-    from langchain_community.vectorstores import Chroma
+    from langchain_chroma import Chroma
+    from langchain_core.documents import Document
+    from langchain_openai import OpenAIEmbeddings
     from langchain_text_splitters import RecursiveCharacterTextSplitter
 
     LANGCHAIN_AVAILABLE = True
@@ -111,11 +109,14 @@ class EnhancedRAGSystem:
 
                     # Prepare metadata
                     metadata = {
+                        **{
+                            key: value
+                            for key, value in extraction.entities.items()
+                            if isinstance(value, (str, int, float, bool))
+                        },
                         "doc_id": i,
                         "chunk_id": chunk_idx,
                         "langstruct_confidence": extraction.confidence,
-                        "extraction_sources": extraction.sources,  # Sources always available
-                        **extraction.entities,  # Add extracted structured data
                     }
 
                     # Create enhanced document
@@ -167,7 +168,7 @@ class EnhancedRAGSystem:
 
         # Perform similarity search with metadata filtering
         results = self.vectorstore.similarity_search(
-            query=query_text, k=k, where=where_clause if where_clause else None
+            query=query_text, k=k, filter=where_clause
         )
 
         # Generate metadata summary
@@ -185,23 +186,19 @@ class EnhancedRAGSystem:
         if not filters:
             return None
 
-        where_clause = {}
+        clauses = []
         for key, value in filters.items():
             if isinstance(value, dict):
-                # Handle range queries ($gte, $lt, etc.)
                 for op, val in value.items():
-                    if op in ["$gte", "$gt", "$lt", "$lte", "$eq", "$ne"]:
-                        where_clause[key] = {op: val}
-                    elif op == "$in":
-                        where_clause[key] = {"$in": val}
+                    clauses.append({key: {op: val}})
             elif isinstance(value, list):
-                # List values as $in query
-                where_clause[key] = {"$in": value}
+                clauses.append({key: {"$in": value}})
             else:
-                # Exact match
-                where_clause[key] = {"$eq": value}
+                clauses.append({key: value})
 
-        return where_clause
+        if len(clauses) > 1:
+            return {"$and": clauses}
+        return clauses[0] if clauses else None
 
     def _summarize_metadata(self, documents: List[Document]) -> Dict[str, Any]:
         """Generate summary statistics from retrieved documents"""
@@ -411,9 +408,7 @@ def main():
     # Check for optional dependencies
     if not LANGCHAIN_AVAILABLE:
         print("WARNING: LangChain dependencies not found.")
-        print(
-            "Install with: pip install langchain-community langchain-text-splitters chromadb"
-        )
+        print('Install with: pip install "langstruct[examples]"')
         print("\nProceeding with demonstration code only...\n")
 
         # Show comparison without actually running queries
@@ -453,9 +448,7 @@ def main():
     except Exception as e:
         print(f"Error running demo: {e}")
         print("Make sure you have installed all required packages:")
-        print(
-            "pip install langstruct langchain-community langchain-text-splitters chromadb openai"
-        )
+        print('pip install "langstruct[examples]"')
 
 
 if __name__ == "__main__":

@@ -269,8 +269,7 @@ class HTMLVisualizer:
             # Get source count
             source_count = len(sources.get(field_name, []))
 
-            html_parts.append(
-                f"""
+            html_parts.append(f"""
                 <div class="entity-item">
                     <div class="entity-field">
                         {field_name}
@@ -278,8 +277,7 @@ class HTMLVisualizer:
                     </div>
                     <div class="entity-value">{self._escape_html(value_str)}</div>
                 </div>
-            """
-            )
+            """)
 
         return "".join(html_parts)
 

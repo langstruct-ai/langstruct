@@ -9,7 +9,9 @@ from typing import Any, Dict, Optional, Type, Union
 import dspy
 from pydantic import BaseModel
 
+from .. import __version__
 from ..exceptions import PersistenceError
+from ..providers.llm_factory import DEFAULT_GEMINI_MODEL
 from .chunking import ChunkingConfig
 from .refinement import Budget, Refine, RefinementStrategy
 from .schema_utils import get_field_descriptions, get_json_schema, validate_schema_class
@@ -38,7 +40,6 @@ class ExtractorMetadata(BaseModel):
 class ExtractorPersistence:
     """Handles saving and loading of LangStruct extractors."""
 
-    CURRENT_VERSION = "0.1.0"
     REQUIRED_FILES = ["langstruct_metadata.json", "pipeline.json"]
 
     @classmethod
@@ -188,8 +189,6 @@ class ExtractorPersistence:
         """Extract metadata from a LangStruct instance."""
         import datetime
 
-        import langstruct
-
         # Determine schema type and get information
         schema_type, schema_module = cls._get_schema_info(extractor.schema)
 
@@ -197,11 +196,7 @@ class ExtractorPersistence:
         model_config = cls._get_safe_model_config(extractor.lm)
 
         return ExtractorMetadata(
-            langstruct_version=(
-                langstruct.__version__
-                if hasattr(langstruct, "__version__")
-                else cls.CURRENT_VERSION
-            ),
+            langstruct_version=__version__,
             dspy_version=(
                 dspy.__version__ if hasattr(dspy, "__version__") else "unknown"
             ),
@@ -286,7 +281,7 @@ class ExtractorPersistence:
                 pass
 
         # Default fallback
-        return "gemini/gemini-2.5-flash"
+        return DEFAULT_GEMINI_MODEL
 
     @classmethod
     def _extract_optimizer_state(cls, optimizer) -> Dict[str, Any]:
@@ -359,13 +354,13 @@ class ExtractorPersistence:
                 return (0, 0, 0)  # Default for unknown versions
 
         saved_version = parse_version(metadata.langstruct_version)
-        current_version = parse_version(cls.CURRENT_VERSION)
+        current_version = parse_version(__version__)
 
         # Check for major version differences (incompatible)
         if saved_version[0] != current_version[0]:
             raise PersistenceError(
                 f"Major version mismatch: saved extractor is version {metadata.langstruct_version} "
-                f"but current LangStruct is version {cls.CURRENT_VERSION}. "
+                f"but current LangStruct is version {__version__}. "
                 f"Major version differences are not supported."
             )
 
@@ -373,7 +368,7 @@ class ExtractorPersistence:
         if saved_version[1] != current_version[1]:
             warnings.warn(
                 f"Minor version difference: saved extractor is version {metadata.langstruct_version} "
-                f"but current LangStruct is version {cls.CURRENT_VERSION}. "
+                f"but current LangStruct is version {__version__}. "
                 f"Loading should work but some features may behave differently.",
                 UserWarning,
             )

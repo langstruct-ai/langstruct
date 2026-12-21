@@ -14,11 +14,13 @@ LangStruct makes Retrieval-Augmented Generation precise. It extracts structured 
 
 ## Minimal Pipeline
 
+Install the optional dependencies with `pip install "langstruct[examples]"`.
+
 ```python
-from langchain_community.vectorstores import Chroma
-from langchain_community.embeddings import OpenAIEmbeddings
+from langchain_chroma import Chroma
+from langchain_core.documents import Document
+from langchain_openai import OpenAIEmbeddings
 from langchain_text_splitters import RecursiveCharacterTextSplitter
-from langchain.schema import Document
 from langstruct import LangStruct
 
 financial_example = {
@@ -30,7 +32,9 @@ financial_example = {
 
 extractor = LangStruct(example=financial_example)
 embeddings = OpenAIEmbeddings()
-text_splitter = RecursiveCharacterTextSplitter(chunk_size=2000, chunk_overlap=200)
+text_splitter = RecursiveCharacterTextSplitter(
+    chunk_size=2000, chunk_overlap=200
+)
 
 text = """
 Fabrikam posted $85.4B revenue in Q3 2024 with strong device demand.
@@ -43,12 +47,16 @@ chunks = text_splitter.split_documents([raw_doc])
 enhanced_docs = []
 for chunk in chunks:
     result = extractor.extract(chunk.page_content)
+    fields = {
+        key: value for key, value in result.entities.items()
+        if isinstance(value, (str, int, float, bool))
+    }
     enhanced_docs.append(
         Document(
             page_content=chunk.page_content,
             metadata={
                 **chunk.metadata,
-                **result.entities,
+                **fields,
                 "langstruct_confidence": result.confidence,
             },
         )
@@ -65,11 +73,23 @@ query_result = extractor.query(
 )
 
 semantic_terms = " ".join(query_result.semantic_terms)  # drive embedding search
-filters = query_result.structured_filters                # exact metadata filters
+
+def chroma_filter(filters):
+    clauses = []
+    for key, value in filters.items():
+        if isinstance(value, dict):
+            clauses.extend({key: {op: operand}} for op, operand in value.items())
+        elif isinstance(value, list):
+            clauses.append({key: {"$in": value}})
+        else:
+            clauses.append({key: value})
+    if len(clauses) > 1:
+        return {"$and": clauses}
+    return clauses[0] if clauses else None
 
 matches = vectorstore.similarity_search(
     semantic_terms,
-    where=filters,
+    filter=chroma_filter(query_result.structured_filters),
     k=5,
 )
 

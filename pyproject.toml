@@ -1,6 +1,6 @@
 [project]
 name = "langstruct"
-version = "0.2.0"
+version = "0.3.0"
 description = "LLM-powered structured information extraction using DSPy optimization"
 readme = "README.md"
 license = "MIT"
@@ -18,7 +18,7 @@ classifiers = [
 ]
 
 dependencies = [
-    "dspy>=3.0.0",
+    "dspy[litellm]>=3.5.1",
     "pydantic>=2.0.0",
     "tiktoken>=0.5.0",
     "typing-extensions>=4.8.0",
@@ -42,10 +42,10 @@ dev = [
 ]
 examples = [
     # Dependencies needed to run example scripts
-    "chromadb>=0.4.0",                 # For RAG integration example
-    "langchain-community>=0.0.10",     # For RAG integration example
-    "langchain-text-splitters>=0.0.1", # For text chunking in examples
-    "openai>=1.0.0",                   # For embeddings in RAG example
+    "langchain-chroma>=1.2.0",
+    "langchain-core>=1.0.0",
+    "langchain-openai>=1.0.0",
+    "langchain-text-splitters>=1.0.0",
 ]
 parallel = [
     "tqdm>=4.66.0", # For progress bars in parallel processing
@@ -55,6 +55,9 @@ all = ["langstruct[dev,examples,parallel]"]
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.sdist]
+include = ["/langstruct", "/tests", "/examples", "/README.md", "/LICENSE", "/pyproject.toml", "/uv.lock"]
 
 [tool.black]
 line-length = 88

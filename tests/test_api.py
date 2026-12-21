@@ -34,7 +34,7 @@ class TestLangStructAPI:
     @integration_test
     def test_extract_basic(self, person_schema, requires_api_key, sample_person_text):
         """Test basic extraction functionality."""
-        extractor = LangStruct(schema=person_schema, model="gemini/gemini-2.5-flash")
+        extractor = LangStruct(schema=person_schema)
         result = extractor.extract(sample_person_text, validate=False)
 
         assert result is not None
