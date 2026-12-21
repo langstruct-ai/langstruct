@@ -6,6 +6,9 @@ from typing import Any, Dict, Optional
 
 import dspy
 
+DEFAULT_OPENAI_MODEL = "gpt-6-luna"
+DEFAULT_GEMINI_MODEL = "gemini/gemini-3.5-flash-lite"
+
 
 class LLMFactory:
     """Factory for creating DSPy language model instances.
@@ -101,9 +104,9 @@ class LLMFactory:
         """
         # Check for available API keys
         if os.getenv("OPENAI_API_KEY"):
-            return "gpt-5-mini"
+            return DEFAULT_OPENAI_MODEL
         elif os.getenv("GOOGLE_API_KEY") or os.getenv("GEMINI_API_KEY"):
-            return "gemini/gemini-2.5-flash"
+            return DEFAULT_GEMINI_MODEL
         elif os.getenv("ANTHROPIC_API_KEY"):
             return "claude-3-5-haiku-latest"
         elif os.getenv("GROQ_API_KEY"):
@@ -142,9 +145,9 @@ class LLMFactory:
             warnings.warn(
                 "No API keys found! Please set one of: OPENAI_API_KEY, "
                 "GOOGLE_API_KEY, ANTHROPIC_API_KEY, or install Ollama. "
-                "Defaulting to gpt-5-mini which will require an OpenAI API key."
+                f"Defaulting to {DEFAULT_OPENAI_MODEL} which will require an OpenAI API key."
             )
-            return "gpt-5-mini"
+            return DEFAULT_OPENAI_MODEL
 
     @classmethod
     def is_local_model(cls, model_name: str) -> bool:

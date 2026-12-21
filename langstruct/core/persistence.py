@@ -10,6 +10,7 @@ import dspy
 from pydantic import BaseModel
 
 from ..exceptions import PersistenceError
+from ..providers.llm_factory import DEFAULT_GEMINI_MODEL
 from .chunking import ChunkingConfig
 from .refinement import Budget, Refine, RefinementStrategy
 from .schema_utils import get_field_descriptions, get_json_schema, validate_schema_class
@@ -286,7 +287,7 @@ class ExtractorPersistence:
                 pass
 
         # Default fallback
-        return "gemini/gemini-2.5-flash"
+        return DEFAULT_GEMINI_MODEL
 
     @classmethod
     def _extract_optimizer_state(cls, optimizer) -> Dict[str, Any]:

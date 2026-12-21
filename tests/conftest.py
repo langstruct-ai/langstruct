@@ -9,6 +9,7 @@ from pydantic import BaseModel, Field
 
 from langstruct import LangStruct
 from langstruct.core.schemas import ExtractionResult, SourceSpan
+from langstruct.providers.llm_factory import DEFAULT_GEMINI_MODEL, DEFAULT_OPENAI_MODEL
 
 
 # Test schemas
@@ -135,10 +136,10 @@ def company_examples_data():
     ]
 
 
-# Test configuration - use Gemini 2.5 Flash for testing
-GOOGLE_API_KEY = os.getenv("GOOGLE_API_KEY")
+# Test configuration: prefer Gemini when both providers are available.
+GOOGLE_API_KEY = os.getenv("GOOGLE_API_KEY") or os.getenv("GEMINI_API_KEY")
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
-RUN_INTEGRATION_TESTS = GOOGLE_API_KEY is not None or OPENAI_API_KEY is not None
+RUN_INTEGRATION_TESTS = bool(GOOGLE_API_KEY or OPENAI_API_KEY)
 
 
 @pytest.fixture(scope="session", autouse=True)
@@ -149,15 +150,15 @@ def setup_test_environment():
         import dspy
 
         if GOOGLE_API_KEY:
-            dspy.configure(lm=dspy.LM("gemini/gemini-2.5-flash-lite"))
-            print(f"\n✅ Running tests with Gemini 2.5 Flash")
+            dspy.configure(lm=dspy.LM(DEFAULT_GEMINI_MODEL))
+            print(f"\n✅ Running tests with {DEFAULT_GEMINI_MODEL}")
         elif OPENAI_API_KEY:
-            dspy.configure(lm=dspy.LM("openai/gpt-4o-mini"))
-            print(f"\n✅ Running tests with OpenAI GPT-4o-mini")
+            dspy.configure(lm=dspy.LM(DEFAULT_OPENAI_MODEL))
+            print(f"\n✅ Running tests with {DEFAULT_OPENAI_MODEL}")
     else:
         print(f"\n⚠️  No API key found - some tests will be skipped")
         print(
-            f"   Set GOOGLE_API_KEY (preferred) or OPENAI_API_KEY to run integration tests"
+            "   Set GOOGLE_API_KEY, GEMINI_API_KEY, or OPENAI_API_KEY to run integration tests"
         )
 
 
@@ -165,7 +166,7 @@ def setup_test_environment():
 def requires_api_key():
     """Mark tests that require an API key."""
     if not RUN_INTEGRATION_TESTS:
-        pytest.skip("Requires GOOGLE_API_KEY or OPENAI_API_KEY environment variable")
+        pytest.skip("Requires GOOGLE_API_KEY, GEMINI_API_KEY, or OPENAI_API_KEY")
 
 
 # Add pytest marker for integration tests

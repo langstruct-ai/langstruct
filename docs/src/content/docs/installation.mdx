@@ -76,7 +76,7 @@ Set up any provider you prefer:
 export GOOGLE_API_KEY="your-google-api-key"
 ```
 
-Use any Gemini model: `gemini-2.5-flash-lite`, `gemini-2.5-flash`, `gemini-2.5-pro`, etc.
+With a Gemini key and no OpenAI key, LangStruct auto-selects `gemini/gemini-3.5-flash-lite`.
 
 ### OpenAI
 
@@ -84,7 +84,7 @@ Use any Gemini model: `gemini-2.5-flash-lite`, `gemini-2.5-flash`, `gemini-2.5-p
 export OPENAI_API_KEY="your-openai-api-key"
 ```
 
-Use any OpenAI model: `gpt-5-pro`, `gpt-5-mini`, `gpt-4o`, etc.
+With an OpenAI key, LangStruct auto-selects `gpt-6-luna`. Pass `model=` to choose a different model.
 
 ### Anthropic Claude
 

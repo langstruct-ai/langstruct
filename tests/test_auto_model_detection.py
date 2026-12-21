@@ -72,13 +72,13 @@ class TestAutoModelDetection:
         """Test that OpenAI model is selected when OPENAI_API_KEY is set."""
         with patch.dict(os.environ, {"OPENAI_API_KEY": "test-key"}, clear=True):
             model = LLMFactory.get_default_model()
-            assert model == "gpt-5-mini"
+            assert model == "gpt-6-luna"
 
-    def test_detect_google_key(self):
-        """Test that Google model is selected when GOOGLE_API_KEY is set."""
-        with patch.dict(os.environ, {"GOOGLE_API_KEY": "test-key"}, clear=True):
+    @pytest.mark.parametrize("key_name", ["GOOGLE_API_KEY", "GEMINI_API_KEY"])
+    def test_detect_google_key(self, key_name):
+        with patch.dict(os.environ, {key_name: "test-key"}, clear=True):
             model = LLMFactory.get_default_model()
-            assert model == "gemini/gemini-2.5-flash"
+            assert model == "gemini/gemini-3.5-flash-lite"
 
     def test_detect_anthropic_key(self):
         """Test that Anthropic model is selected when ANTHROPIC_API_KEY is set."""
@@ -95,7 +95,7 @@ class TestAutoModelDetection:
             clear=True,
         ):
             model = LLMFactory.get_default_model()
-            assert model == "gpt-5-mini"
+            assert model == "gpt-6-luna"
 
         # Google should be preferred over Anthropic
         with patch.dict(
@@ -104,7 +104,7 @@ class TestAutoModelDetection:
             clear=True,
         ):
             model = LLMFactory.get_default_model()
-            assert model == "gemini/gemini-2.5-flash"
+            assert model == "gemini/gemini-3.5-flash-lite"
 
     def test_ollama_detection(self):
         """Test that Ollama is detected when available and no API keys are set."""
@@ -142,7 +142,7 @@ class TestAutoModelDetection:
 
                 with pytest.warns(UserWarning, match="No API keys found"):
                     model = LLMFactory.get_default_model()
-                    assert model == "gpt-5-mini"
+                    assert model == "gpt-6-luna"
 
     def test_ollama_timeout(self):
         """Test that timeout is handled gracefully when checking Ollama."""
@@ -155,7 +155,7 @@ class TestAutoModelDetection:
 
                 with pytest.warns(UserWarning, match="No API keys found"):
                     model = LLMFactory.get_default_model()
-                    assert model == "gpt-5-mini"
+                    assert model == "gpt-6-luna"
 
 
 class TestLangStructAutoDefault:
@@ -197,7 +197,7 @@ class TestLangStructAutoDefault:
                     # (since only GOOGLE_API_KEY is set)
                     mock_create.assert_called()
                     call_args = mock_create.call_args[0]
-                    assert call_args[0] == "gemini/gemini-2.5-flash"
+                    assert call_args[0] == "gemini/gemini-3.5-flash-lite"
         finally:
             # Restore original DSPy configuration
             if original_lm:
