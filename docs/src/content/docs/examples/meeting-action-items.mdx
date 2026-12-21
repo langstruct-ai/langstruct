@@ -1,0 +1,63 @@
+---
+title: Meeting Action Items
+description: Extract draft tasks from a transcript and show the original commitment beside each one for review.
+---
+
+Turn a meeting transcript into a task list someone can review. Capture explicit commitments, leave unstated deadlines blank, and show the original line beside each task so a reviewer can catch an invented assignment or a missed qualifier.
+
+To run this example, [install LangStruct and configure a model provider](/installation/).
+
+## Keep each task with its evidence
+
+Use a nested schema so each task carries its own owner, deadline, and quote. A separate list of quotes would leave you guessing which quote supports which task.
+
+```python
+from pydantic import BaseModel, Field
+from langstruct import LangStruct
+
+
+class ActionItem(BaseModel):
+    task: str = Field(description="Short description of the committed work")
+    owner: str | None = Field(default=None, description="Explicit assignee, if stated")
+    due: str | None = Field(default=None, description="Exact deadline phrase, if stated")
+    evidence: str = Field(
+        min_length=1, description="Verbatim transcript line including the speaker"
+    )
+
+
+class MeetingNotes(BaseModel):
+    actions: list[ActionItem] = Field(
+        description="Only explicit commitments, excluding suggestions and questions"
+    )
+
+
+transcript = """\
+Inez: I'll send the revised onboarding guide by Thursday.
+Dev: Maybe we should record a demo next month.
+Mara: I'll ask the pilot group for feedback.
+"""
+
+extractor = LangStruct(schema=MeetingNotes, use_sources=False)
+result = extractor.extract(transcript)
+notes = MeetingNotes.model_validate(result.entities)
+
+for action in notes.actions:
+    if action.evidence not in transcript.splitlines():
+        print(f"Needs review (missing exact quote): {action.task}")
+        continue
+    owner = action.owner or "Unassigned"
+    due = action.due or "No due date"
+    print(f"Draft: {action.task} | {owner} | {due}")
+    print(f"  Transcript: {action.evidence}")
+```
+
+## Review the drafts before creating tasks
+
+| Draft | Owner | Deadline from transcript |
+| --- | --- | --- |
+| Send the revised onboarding guide | Inez | by Thursday |
+| Ask the pilot group for feedback | Mara | No due date |
+
+The demo idea should stay off the list because nobody committed to it. Keep “by Thursday” as written until you have the meeting date and time zone to resolve it.
+
+The exact-line check confirms the quote exists. A reviewer still needs to confirm it supports the task, owner, and deadline. If your review tool needs character offsets for highlighting, see [Source Grounding](/source-grounding/).

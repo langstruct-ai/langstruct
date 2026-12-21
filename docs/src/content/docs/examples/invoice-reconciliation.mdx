@@ -1,0 +1,65 @@
+---
+title: Invoice Reconciliation
+description: Extract invoice line items from text and flag mismatched totals with integer-cent arithmetic.
+---
+
+An invoice can look right in JSON and still fail a basic accounting check. Extract the quantities, unit prices, tax, and printed total with LangStruct, then recompute the total in Python before handing the record to an importer.
+
+To run this example, [install LangStruct and configure a model provider](/installation/). The input is plain text, such as text you already extracted from a PDF. This recipe assumes USD, whole-item quantities, one tax amount, and no discounts or additional charges.
+
+## Extract the printed values and check the math
+
+Tell the model to copy the printed total even if it looks wrong. Store money as integer cents so that the comparison doesn't depend on floating-point rounding.
+
+```python
+from pydantic import BaseModel, Field, ValidationError
+from langstruct import LangStruct
+
+
+class LineItem(BaseModel):
+    description: str
+    quantity: int = Field(gt=0)
+    unit_price_cents: int = Field(ge=0, description="Printed USD unit price in cents")
+
+
+class Invoice(BaseModel):
+    invoice_number: str
+    items: list[LineItem] = Field(min_length=1, description="All invoice line items")
+    tax_cents: int = Field(ge=0, description="Printed tax amount in cents")
+    printed_total_cents: int = Field(
+        ge=0, description="Total printed on the invoice in cents; do not recalculate"
+    )
+
+
+text = """\
+Invoice INV-1042 (USD)
+3 desk organizers at $12.40 each
+2 cable trays at $8.75 each
+Tax: $4.38
+Total: $59.80
+"""
+
+extractor = LangStruct(schema=Invoice, use_sources=False)
+result = extractor.extract(text)
+
+try:
+    invoice = Invoice.model_validate(result.entities)
+except ValidationError:
+    print("Needs review: missing or invalid invoice fields")
+else:
+    subtotal = sum(item.quantity * item.unit_price_cents for item in invoice.items)
+    calculated_total = subtotal + invoice.tax_cents
+    if calculated_total != invoice.printed_total_cents:
+        print(
+            f"{invoice.invoice_number}: needs review "
+            f"(printed {invoice.printed_total_cents}¢, calculated {calculated_total}¢)"
+        )
+    else:
+        print(f"{invoice.invoice_number}: totals match ({calculated_total}¢)")
+```
+
+## Try a mismatch and a match
+
+The sample should flag a mismatch: the printed total is 5,980¢, while the line items and tax add up to 5,908¢. Change only `Total: $59.80` to `Total: $59.08` and rerun to exercise the matching branch.
+
+A match only shows that the extracted numbers agree with one another. It cannot catch every extraction mistake or authorize payment. If your invoices have shipping, credits, or discounts, model those as separate fields before applying a reconciliation rule. Use [Source Grounding](/source-grounding/) to help reviewers compare extracted values with the original text.

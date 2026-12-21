@@ -81,6 +81,9 @@ export default defineConfig({
           label: 'Examples',
           items: [
             { label: 'Progressive Examples', link: '/examples/' },
+            { label: 'Support Ticket Triage', link: '/examples/support-ticket-triage/' },
+            { label: 'Meeting Action Items', link: '/examples/meeting-action-items/' },
+            { label: 'Invoice Reconciliation', link: '/examples/invoice-reconciliation/' },
             { label: 'Financial Documents', link: '/examples/financial-documents/' },
             { label: 'Medical Records', link: '/examples/medical-records/' },
             { label: 'Legal Contracts', link: '/examples/legal-contracts/' },

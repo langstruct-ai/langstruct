@@ -1,0 +1,61 @@
+---
+title: Support Ticket Triage
+description: Turn a batch of support messages into queue suggestions while keeping each result tied to its ticket ID.
+---
+
+Route a batch of support messages to billing, account access, or technical support. Let LangStruct interpret the message, then use a Python dictionary to decide which queue receives it. If the message doesn't fit a category, send it to a human instead of guessing.
+
+To run this example, [install LangStruct and configure a model provider](/installation/).
+
+## Extract routing signals in a batch
+
+Keep ticket IDs outside the text passed to the model. `extract()` returns batch results in input order. Keep its default failure behavior so the call raises if any extraction fails, rather than returning a shorter list that could misalign the ticket IDs.
+
+```python
+from typing import Literal
+
+from pydantic import BaseModel, Field, ValidationError
+from langstruct import LangStruct
+
+
+class TicketSignals(BaseModel):
+    category: Literal["billing", "access", "technical", "unclear"] = Field(
+        description=(
+            "Billing for payment or invoice issues; access for sign-in or "
+            "permissions; technical for broken features. Use unclear if no "
+            "single category fits."
+        )
+    )
+    summary: str = Field(min_length=1, description="One sentence describing the issue")
+
+
+tickets = [
+    ("SUP-201", "I paid the renewal yesterday, but the same invoice was charged again."),
+    ("SUP-202", "My teammate's invite opens a page that says they don't have access."),
+    ("SUP-203", "Can someone help me with my workspace?"),
+]
+
+queues = {
+    "billing": "Billing Support",
+    "access": "Account Support",
+    "technical": "Technical Support",
+    "unclear": "Manual Review",
+}
+
+extractor = LangStruct(schema=TicketSignals, use_sources=False)
+results = extractor.extract([message for _, message in tickets], max_workers=2)
+
+for (ticket_id, _), result in zip(tickets, results, strict=True):
+    try:
+        signals = TicketSignals.model_validate(result.entities)
+    except ValidationError:
+        print(f"{ticket_id} → Manual Review: invalid extraction")
+        continue
+    print(f"{ticket_id} → {queues[signals.category]}: {signals.summary}")
+```
+
+## Check the suggested queues
+
+The duplicate charge should go to Billing Support and the invite problem to Account Support. The third ticket gives no actionable detail, so it should go to Manual Review even when extraction succeeds. Wording in the summaries can vary by model.
+
+This script prints suggestions and doesn't move any tickets. Before enabling automatic routing, compare suggestions with past human decisions, especially for tickets that mention two issues or don't fit any queue. See [Refinement](/refinement/) for options when your first pass misses important details.
