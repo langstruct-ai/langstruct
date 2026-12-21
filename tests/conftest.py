@@ -9,7 +9,6 @@ from pydantic import BaseModel, Field
 
 from langstruct import LangStruct
 from langstruct.core.schemas import ExtractionResult, SourceSpan
-from langstruct.providers.llm_factory import DEFAULT_GEMINI_MODEL, DEFAULT_OPENAI_MODEL
 
 
 # Test schemas
@@ -136,30 +135,10 @@ def company_examples_data():
     ]
 
 
-# Test configuration: prefer Gemini when both providers are available.
+# Live tests use the same credential-based model selection as library callers.
 GOOGLE_API_KEY = os.getenv("GOOGLE_API_KEY") or os.getenv("GEMINI_API_KEY")
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
 RUN_INTEGRATION_TESTS = bool(GOOGLE_API_KEY or OPENAI_API_KEY)
-
-
-@pytest.fixture(scope="session", autouse=True)
-def setup_test_environment():
-    """Set up test environment - either real API or mocks."""
-    if RUN_INTEGRATION_TESTS:
-        # Use real API - configure DSPy
-        import dspy
-
-        if GOOGLE_API_KEY:
-            dspy.configure(lm=dspy.LM(DEFAULT_GEMINI_MODEL))
-            print(f"\n✅ Running tests with {DEFAULT_GEMINI_MODEL}")
-        elif OPENAI_API_KEY:
-            dspy.configure(lm=dspy.LM(DEFAULT_OPENAI_MODEL))
-            print(f"\n✅ Running tests with {DEFAULT_OPENAI_MODEL}")
-    else:
-        print(f"\n⚠️  No API key found - some tests will be skipped")
-        print(
-            "   Set GOOGLE_API_KEY, GEMINI_API_KEY, or OPENAI_API_KEY to run integration tests"
-        )
 
 
 @pytest.fixture

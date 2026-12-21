@@ -34,6 +34,7 @@ class PersonSchema(BaseModel):
 class TestBasicPersistence:
     """Test basic save and load functionality."""
 
+    @pytest.mark.filterwarnings("error:Minor version difference:UserWarning")
     def test_save_and_load_dynamic_schema(self):
         """Test saving and loading with dynamically generated schema."""
         # Create extractor with dynamic schema

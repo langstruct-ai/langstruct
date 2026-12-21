@@ -109,11 +109,14 @@ class EnhancedRAGSystem:
 
                     # Prepare metadata
                     metadata = {
+                        **{
+                            key: value
+                            for key, value in extraction.entities.items()
+                            if isinstance(value, (str, int, float, bool))
+                        },
                         "doc_id": i,
                         "chunk_id": chunk_idx,
                         "langstruct_confidence": extraction.confidence,
-                        "extraction_sources": extraction.sources,  # Sources always available
-                        **extraction.entities,  # Add extracted structured data
                     }
 
                     # Create enhanced document
@@ -165,7 +168,7 @@ class EnhancedRAGSystem:
 
         # Perform similarity search with metadata filtering
         results = self.vectorstore.similarity_search(
-            query=query_text, k=k, where=where_clause if where_clause else None
+            query=query_text, k=k, filter=where_clause
         )
 
         # Generate metadata summary
@@ -183,23 +186,19 @@ class EnhancedRAGSystem:
         if not filters:
             return None
 
-        where_clause = {}
+        clauses = []
         for key, value in filters.items():
             if isinstance(value, dict):
-                # Handle range queries ($gte, $lt, etc.)
                 for op, val in value.items():
-                    if op in ["$gte", "$gt", "$lt", "$lte", "$eq", "$ne"]:
-                        where_clause[key] = {op: val}
-                    elif op == "$in":
-                        where_clause[key] = {"$in": val}
+                    clauses.append({key: {op: val}})
             elif isinstance(value, list):
-                # List values as $in query
-                where_clause[key] = {"$in": value}
+                clauses.append({key: {"$in": value}})
             else:
-                # Exact match
-                where_clause[key] = {"$eq": value}
+                clauses.append({key: value})
 
-        return where_clause
+        if len(clauses) > 1:
+            return {"$and": clauses}
+        return clauses[0] if clauses else None
 
     def _summarize_metadata(self, documents: List[Document]) -> Dict[str, Any]:
         """Generate summary statistics from retrieved documents"""

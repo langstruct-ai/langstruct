@@ -20,6 +20,14 @@ jobs:
       with:
         version: "0.12.9"
 
+    - name: Validate release tag
+      run: |
+        expected="v$(uv version --short)"
+        if [ "$GITHUB_REF_NAME" != "$expected" ]; then
+          echo "Release tag must match the package version ($expected)."
+          exit 1
+        fi
+
     - name: Set up Python
       run: uv python install 3.12
 
@@ -29,7 +37,7 @@ jobs:
 
     - name: Run tests
       run: |
-        uv run pytest
+        uv run --locked pytest
 
     - name: Build package
       run: |

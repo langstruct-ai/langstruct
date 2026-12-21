@@ -260,6 +260,8 @@ Every `ParsedQuery` includes an `explanation` string that summarizes how the que
 
 ### Complete RAG Enhancement Pipeline
 
+Use the `chroma_filter` function from the [RAG integration guide](/rag-integration/#querying-with-filters) to combine multiple conditions in Chroma.
+
 ```python
 from langchain_chroma import Chroma
 from langchain_openai import OpenAIEmbeddings
@@ -279,7 +281,10 @@ class EnhancedRAGSystem:
         # Index with both text and metadata
         self.vectorstore.add_texts(
             texts=[text],
-            metadatas=[extraction.entities]
+            metadatas=[{
+                key: value for key, value in extraction.entities.items()
+                if isinstance(value, (str, int, float, bool))
+            }]
         )
 
     def natural_query(self, query: str, k: int = 5):
@@ -291,7 +296,7 @@ class EnhancedRAGSystem:
         results = self.vectorstore.similarity_search(
             query=' '.join(parsed.semantic_terms),
             k=k,
-            filter=parsed.structured_filters
+            filter=chroma_filter(parsed.structured_filters)
         )
 
         return results, parsed.explanation
@@ -410,7 +415,7 @@ def smart_search(query: str):
 
     results = collection.query(
         query_texts=parsed.semantic_terms,
-        where=parsed.structured_filters,
+        where=chroma_filter(parsed.structured_filters),
         n_results=10
     )
 

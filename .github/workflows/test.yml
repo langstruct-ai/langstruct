@@ -33,7 +33,9 @@ jobs:
       run: |
         uv run --locked pytest -v --tb=short -k "not integration"
 
-    - name: Check RAG example dependencies (Ubuntu only)
+    - name: Test RAG example with Chroma (Ubuntu only)
       if: matrix.os == 'ubuntu-latest'
       run: |
-        uv run --locked --extra examples python -c "import runpy; assert runpy.run_path('examples/06_rag_integration.py')['LANGCHAIN_AVAILABLE']"
+        uv sync --locked --extra dev --extra examples
+        uv run --no-sync python -c "import langchain_chroma"
+        uv run --no-sync pytest -q tests/test_rag_example.py
